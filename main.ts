@@ -6,6 +6,8 @@
 // of context, then the line itself, quoted as speech.
 // The file holds the entry byte for byte — no trailing newline — so the
 // sealed gate sees exactly one text of 98 characters (cap is 140).
+// Guard the cap here too: if the line is ever edited past it, fail loudly
+// instead of writing an entry the gate would reject.
 //
 // Why this line wins the room: it is a first-week blunder in one breath.
 // A new hire opens the all-hands by greeting the whole company with the
@@ -16,6 +18,10 @@ import { mkdirSync, writeFileSync } from "node:fs";
 
 const LINE =
   "My first week, I opened the all-hands with, \"Morning, everyone — who here is getting fired today?\"";
+
+if (LINE.length < 1 || LINE.length > 140) {
+  throw new Error(`entry must be 1-140 characters, got ${LINE.length}`);
+}
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", LINE, "utf8");
